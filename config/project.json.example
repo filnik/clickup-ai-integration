@@ -1,0 +1,9 @@
+{
+  "clickup": {
+    "workspace_id": "YOUR_WORKSPACE_ID",
+    "team_board_id": "YOUR_TEAM_BOARD_LIST_ID",
+    "backlog_id": "YOUR_BACKLOG_LIST_ID",
+    "base_url": "https://api.clickup.com/api/v2",
+    "token_path": ".claude/secrets/clickup-token"
+  }
+}
