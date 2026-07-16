@@ -53,7 +53,7 @@ Store the token at the path specified in `token_path` (default: `.claude/secrets
 
 ## Python Helper Functions
 
-The `helpers/clickup.py` module provides both dict-returning functions (for scripting) and CLI functions (for terminal use).
+The `scripts/helpers/clickup.py` module provides both dict-returning functions (for scripting) and CLI functions (for terminal use).
 
 ### Core Operations
 

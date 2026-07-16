@@ -1,0 +1,15 @@
+{
+  "name": "filnik-tools",
+  "owner": {
+    "name": "Filippo De Pretto"
+  },
+  "description": "Reusable Claude Code plugins, shared across projects.",
+  "plugins": [
+    {
+      "name": "clickup",
+      "source": "./",
+      "description": "Reusable ClickUp skills: /clickup:tasks, /clickup:ticket, /clickup:pick, /clickup:meeting-notes.",
+      "version": "1.0.0"
+    }
+  ]
+}

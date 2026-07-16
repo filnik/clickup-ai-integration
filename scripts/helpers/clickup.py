@@ -182,6 +182,14 @@ def _link_tasks(task_id: str, links_to: str) -> bool:
     return success and not (isinstance(data, dict) and "err" in data)
 
 
+def _add_comment(task_id: str, comment_text: str, notify_all: bool = False) -> bool:
+    """Add a comment to a task (non-destructive way to log an update)."""
+    url = f"{CLICKUP_BASE_URL}/task/{task_id}/comment"
+    payload = {"comment_text": comment_text, "notify_all": notify_all}
+    success, data = _api_request("POST", url, payload)
+    return success and not (isinstance(data, dict) and "err" in data)
+
+
 def _create_task(name: str, description: str, status: str, list_id: Optional[str] = None, tags: Optional[list[str]] = None, priority: Optional[int] = None, parent: Optional[str] = None) -> dict:
     """Create a new task. Priority: 1=urgent, 2=high, 3=normal, 4=low. Parent: task ID to create as subtask."""
     list_id = list_id or get_team_board_id()
@@ -352,6 +360,11 @@ def create_task(name: str, description: str, status: str, list_id: Optional[str]
 def link_tasks(task_id: str, links_to: str) -> bool:
     """Link two tasks together."""
     return _link_tasks(task_id, links_to)
+
+
+def add_comment(task_id: str, comment_text: str, notify_all: bool = False) -> bool:
+    """Add a comment to a task (non-destructive update)."""
+    return _add_comment(task_id, comment_text, notify_all)
 
 
 def add_tag(task_id: str, tag_name: str) -> bool:

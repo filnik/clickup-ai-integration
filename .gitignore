@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.idea/
+
+# Consumer-side files: they belong to the project USING this plugin, never here.
+.claude/secrets/
+.claude/config/project.json

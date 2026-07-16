@@ -53,6 +53,20 @@ def get_workspace_id() -> str:
     return get_clickup_config().get("workspace_id", "")
 
 
+def get_default_assignee_id() -> str:
+    """Get the default assignee (ClickUp user ID) from config. Empty = don't assign."""
+    return str(get_clickup_config().get("default_assignee_id", ""))
+
+
+def get_playbook_path() -> Path | None:
+    """Resolve the project playbook (project-specific conventions), if configured and present."""
+    configured = get_clickup_config().get("playbook", "")
+    if not configured:
+        return None
+    path = get_project_root() / configured
+    return path if path.exists() else None
+
+
 def get_clickup_token() -> str:
     """Read ClickUp token from secrets file."""
     if not CLICKUP_TOKEN_PATH.exists():

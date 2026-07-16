@@ -1,0 +1,11 @@
+{
+  "name": "clickup",
+  "displayName": "ClickUp Workflows",
+  "version": "1.0.0",
+  "description": "Reusable ClickUp skills for Claude Code: list, create and pick up tasks, and turn a call recording into meeting notes and tickets.",
+  "author": {
+    "name": "Filippo De Pretto"
+  },
+  "repository": "https://github.com/filnik/clickup-ai-integration",
+  "keywords": ["clickup", "tasks", "meeting-notes", "transcription"]
+}

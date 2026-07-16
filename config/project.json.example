@@ -1,9 +1,29 @@
 {
+  "_locale": "Language of the content the plugin writes into ClickUp and of the headings it looks for in your docs (e.g. docs/backlog.md). Default 'en'. Supported: 'en', 'it'. Unknown locales fall back to English. Developer-facing CLI output is always English.",
+  "locale": "en",
+
+  "_strings": "Optional. Override single localizable strings without inventing a locale. Keys are those of scripts/helpers/strings.py, e.g. { \"backlog.estimate\": \"**Effort:**\" }. Wins over the locale catalog.",
+
   "clickup": {
     "workspace_id": "YOUR_WORKSPACE_ID",
     "team_board_id": "YOUR_TEAM_BOARD_LIST_ID",
     "backlog_id": "YOUR_BACKLOG_LIST_ID",
     "base_url": "https://api.clickup.com/api/v2",
-    "token_path": ".claude/secrets/clickup-token"
+    "token_path": ".claude/secrets/clickup-token",
+
+    "_default_assignee_id": "ClickUp user ID assigned by /clickup:pick. Omit to skip assignment.",
+    "default_assignee_id": "YOUR_CLICKUP_USER_ID",
+
+    "_playbook": "Optional. Path (from the project root) to a markdown file holding conventions SPECIFIC to this project: board title/tag conventions, documentation guardrails, extra steps. The skills read it if it exists. It keeps the plugin generic without forking its skills.",
+    "playbook": ".claude/clickup-playbook.md"
+  },
+
+  "_meeting_notes": "Optional, used by /clickup:meeting-notes.",
+  "meeting_notes": {
+    "_known_speakers": "Recurring participants, for the speaker split. If absent, the skill labels speakers SPEAKER 1/2/... without inventing names.",
+    "known_speakers": [
+      { "name": "Full Name", "role": "founder" },
+      { "name": "Other Person" }
+    ]
   }
 }
