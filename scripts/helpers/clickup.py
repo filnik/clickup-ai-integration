@@ -249,6 +249,64 @@ def _get_team_members() -> list[dict]:
 
 
 # =============================================================================
+# Workspace discovery
+#
+# Everything else in this module takes a list_id you must already know — which
+# means reading it out of a ClickUp URL. These walk the hierarchy instead, so a
+# setup flow can show names and let the user pick one.
+# =============================================================================
+
+def _get_workspaces() -> list[dict]:
+    """Workspaces (ClickUp calls them 'teams') the token can see."""
+    success, data = _api_request("GET", f"{CLICKUP_BASE_URL}/team")
+    if not success or not isinstance(data, dict):
+        return []
+    return [{"id": str(t.get("id", "")), "name": t.get("name", "")}
+            for t in data.get("teams", [])]
+
+
+def _get_spaces(workspace_id: str) -> list[dict]:
+    """Non-archived spaces of a workspace."""
+    url = f"{CLICKUP_BASE_URL}/team/{workspace_id}/space?archived=false"
+    success, data = _api_request("GET", url)
+    if not success or not isinstance(data, dict):
+        return []
+    return [{"id": str(s.get("id", "")), "name": s.get("name", "")}
+            for s in data.get("spaces", [])]
+
+
+def _get_folders(space_id: str) -> list[dict]:
+    """Non-archived folders of a space. ClickUp embeds each folder's lists in the response."""
+    url = f"{CLICKUP_BASE_URL}/space/{space_id}/folder?archived=false"
+    success, data = _api_request("GET", url)
+    if not success or not isinstance(data, dict):
+        return []
+    folders = []
+    for f in data.get("folders", []):
+        folders.append({
+            "id": str(f.get("id", "")),
+            "name": f.get("name", ""),
+            "lists": [{"id": str(x.get("id", "")), "name": x.get("name", "")}
+                      for x in f.get("lists", [])],
+        })
+    return folders
+
+
+def _get_folderless_lists(space_id: str) -> list[dict]:
+    """Lists that sit directly in a space, outside any folder.
+
+    These are easy to forget: a board created straight in a space never shows up under
+    /space/{id}/folder, so a discovery that only walks folders would silently miss it.
+    """
+    url = f"{CLICKUP_BASE_URL}/space/{space_id}/list?archived=false"
+    success, data = _api_request("GET", url)
+    if not success or not isinstance(data, dict):
+        return []
+    return [{"id": str(x.get("id", "")), "name": x.get("name", "")}
+            for x in data.get("lists", [])]
+
+
+# =============================================================================
 # Public dict-returning functions (for workflow scripts)
 # =============================================================================
 
@@ -437,6 +495,46 @@ def get_active_tasks(list_id: Optional[str] = None) -> list[dict]:
 def get_team_members() -> list[dict]:
     """Get team members."""
     return _get_team_members()
+
+
+def get_workspace_tree() -> list[dict]:
+    """Walk workspaces → spaces → folders → lists, so a caller can pick a list by NAME.
+
+    Shape:
+        [{id, name, spaces: [{id, name, folders: [{id, name, lists: [...]}], lists: [...]}]}]
+    where a space's own `lists` are the folderless ones. Needs only the token.
+    """
+    tree = []
+    for workspace in _get_workspaces():
+        spaces = []
+        for space in _get_spaces(workspace["id"]):
+            spaces.append({
+                "id": space["id"],
+                "name": space["name"],
+                "folders": _get_folders(space["id"]),
+                "lists": _get_folderless_lists(space["id"]),
+            })
+        tree.append({"id": workspace["id"], "name": workspace["name"], "spaces": spaces})
+    return tree
+
+
+def flatten_lists(tree: list[dict]) -> list[dict]:
+    """Every list in the tree, with a readable path — the form a setup flow actually needs.
+
+    Shape: [{id, name, path: "Workspace / Space / Folder / List"}]
+    """
+    flat = []
+    for workspace in tree:
+        for space in workspace.get("spaces", []):
+            prefix = f"{workspace['name']} / {space['name']}"
+            for lst in space.get("lists", []):
+                flat.append({"id": lst["id"], "name": lst["name"],
+                             "path": f"{prefix} / {lst['name']}"})
+            for folder in space.get("folders", []):
+                for lst in folder.get("lists", []):
+                    flat.append({"id": lst["id"], "name": lst["name"],
+                                 "path": f"{prefix} / {folder['name']} / {lst['name']}"})
+    return flat
 
 
 # =============================================================================

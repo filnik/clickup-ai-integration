@@ -19,9 +19,13 @@ Read `.claude/config/project.json`:
 
 - **`meeting_notes.known_speakers`** → use it for the speaker split (Step 3). If absent, label
   speakers `SPEAKER 1/2/…` and do not invent names.
+- **`knowledge_base`** → if present, the call must also feed a knowledge base (Step 5b). If absent,
+  skip Step 5b entirely.
+- **`locale`** → the language to write the artefacts in. Absent = English.
 - **`clickup.playbook`** → if it points at an existing file, **read it**: it holds the extra steps
-  and board conventions specific to this project (e.g. verifications against a data source,
-  proposals for product docs). Apply it where the playbook itself says to.
+  and board conventions specific to this project (e.g. verifications against a data source, the
+  project's own rules for the knowledge base). Where the playbook and this skill both speak, **the
+  playbook wins**.
 
 ## Usage
 
@@ -99,10 +103,60 @@ Next to the media, write:
 }
 ```
 
-The playbook may require **additional artefacts** (e.g. proposals for product docs): if so, write them
-here, in the format it specifies.
+The playbook may require **further artefacts** beyond these two and the knowledge-base one below: if
+so, write them here, in the format it specifies.
 
 The `.md` and the `.tickets.json` describe the **same** operations: keep them in sync.
+
+### Step 5b — Feed the knowledge base (only if `knowledge_base` is configured)
+
+Skip this step entirely when the config has no `knowledge_base` block.
+
+A call does not only produce tasks: it makes the **product's truth** evolve. This step turns what was
+decided into changes to the knowledge base — always through a written proposal the user can read,
+**never as a silent edit**.
+
+**Why a proposal and not a direct edit**: the knowledge base is what you and the user will trust
+later. Writing an unreviewed call straight into it propagates confident errors — and a stale or wrong
+knowledge base is worse than none, because it gets believed.
+
+**1. Find the target document.** Read the index (`knowledge_base.index`, default
+`<root>/INDEX.md`) and **search it** for the keywords of the topic. Open what matches. If nothing
+matches, the topic isn't covered yet → the proposal is a **new document**, and a new index row.
+
+**2. Classify each indication by impact.** This is what tells the user where to actually look:
+
+| | Meaning | Consequence |
+|---|---|---|
+| 🔴 | **Contradicts** something already written | Needs an explicit decision from the user — never resolve it yourself |
+| 🟡 | **New** rule, not yet written anywhere | Add it |
+| 🟢 | **Enriches** something already written | Detail it |
+
+**3. Write one entry per indication**, in `meeting-<date>.product-updates.md` next to the media:
+
+- the **target** document (and the specific rule/section, if it exists);
+- **what** to add or change, concretely;
+- **why** — the decision-maker's **literal words**, with who said them and when. Do not paraphrase:
+  without code to check against, those words are the only evidence there is;
+- **what it affects** in the real world.
+
+Then a **summary table** (`document | rule | impact`) so a whole call can be reviewed at a glance,
+and — if the call left something genuinely unresolved — say so explicitly and **mark it as open**.
+Do not close an ambiguity by writing a decision the user never made. "The two statements conflict,
+this needs your call" is a valid, and often the correct, entry.
+
+**4. Then, according to `knowledge_base.mode`:**
+
+- **`propose`** (default, and the mode when unset) → **stop here**. The proposals file is the
+  deliverable; the knowledge base itself is **not touched**. Under version control this is almost
+  always right: the document should change alongside whatever it describes.
+- **`apply`** → show the proposals, then ask with `AskUserQuestion` (Apply all / Only the 🟡🟢, I'll
+  decide the 🔴 later / Cancel). **Only after an explicit yes**, edit the knowledge base: apply the
+  changes, update `knowledge_base.freshness_field` (default `last_validated`) to today's date on each
+  document you touched, and add or update its row in the index. On silence, **do not apply** — stop
+  and wait. Leave the proposals file as the record of what was decided and why.
+
+Write in the project's `locale`.
 
 ### Step 6 — Present and ask for confirmation (DO NOT write first)
 

@@ -25,5 +25,20 @@
       { "name": "Full Name", "role": "founder" },
       { "name": "Other Person" }
     ]
+  },
+
+  "_knowledge_base": "OPTIONAL. Omit the whole block and /clickup:meeting-notes behaves as it always has (minutes + tickets, nothing else). Present = every call also proposes updates to a knowledge base.",
+  "knowledge_base": {
+    "_root": "Folder holding the knowledge base, from the project root.",
+    "root": "knowledge/",
+
+    "_index": "The index the skill searches to find the right document. Default <root>/INDEX.md. It must work as a ROUTER (which file to open for which question), not as a table of contents.",
+    "index": "knowledge/INDEX.md",
+
+    "_mode": "'propose' (default) = write meeting-<date>.product-updates.md and NEVER touch the knowledge base — right for a folder under version control, where a doc should change together with what it describes. 'apply' = after an EXPLICIT confirmation, apply the changes directly and bump the freshness field. Silence never applies anything.",
+    "mode": "propose",
+
+    "_freshness_field": "Frontmatter field holding the date a document was last confirmed. Bumped by 'apply'. Default last_validated.",
+    "freshness_field": "last_validated"
   }
 }

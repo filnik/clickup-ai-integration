@@ -1,0 +1,7 @@
+#!/bin/sh
+# clickup-discover — entrypoint of the "clickup" plugin.
+# Claude Code puts each plugin's bin/ on the Bash tool PATH automatically, so skills
+# invoke this by bare name and never need to know where the plugin is installed.
+# (${CLAUDE_PLUGIN_ROOT} is NOT available here: it is only expanded in hooks and commands.)
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+exec python3 "$ROOT/scripts/workflows/discover.py" "$@"
